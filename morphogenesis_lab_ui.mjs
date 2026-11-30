@@ -14,6 +14,25 @@ import {
   evaluateOrderBay,
   solveCutawayPose,
 } from "./arch_actuator_lab.mjs";
+import {
+  ART_STYLES,
+  ISOMORPHIC_PLAY_STYLES,
+  PORE_LAB_DEFAULTS,
+  createBiologicalWorldState,
+  evaluatePoreRecoil,
+  stepMacrophageSwarm,
+  switchIsomorphicLens,
+} from "./micro_clinic_lab.mjs";
+import {
+  GYROID_DEFAULT_SEED_U32,
+  computeBeerLambertTransmission,
+  computeCurlDivergenceNorm,
+  createChemotaxisEcosystem,
+  evaluateGyroidWithNormalAndAo,
+  evaluateSphericalHarmonicLobe,
+  measureGyroidVoidFraction,
+  stepChemotaxisEcosystem,
+} from "./chemotaxis_curl_gyroid.mjs";
 
 const rdCanvas = document.getElementById("rd-canvas");
 const rdCtx = rdCanvas.getContext("2d");
@@ -201,3 +220,153 @@ drawPhyllotaxis();
 renderPbrSummary();
 renderCutawaySummary();
 renderArchSummary();
+
+const lensPlayEl = document.getElementById("lens-play");
+const lensArtEl = document.getElementById("lens-art");
+const lensCanvasEl = document.getElementById("lens-canvas");
+const lensSummaryEl = document.getElementById("lens-summary");
+const poreStretchedEl = document.getElementById("pore-stretched");
+const poreElapsedEl = document.getElementById("pore-elapsed");
+const poreStretchedValEl = document.getElementById("pore-stretched-val");
+const poreElapsedValEl = document.getElementById("pore-elapsed-val");
+const poreSummaryEl = document.getElementById("pore-summary");
+const swarmBoostEl = document.getElementById("swarm-boost");
+const swarmBoostValEl = document.getElementById("swarm-boost-val");
+const swarmSummaryEl = document.getElementById("swarm-summary");
+
+let clinicWorld = createBiologicalWorldState();
+
+function renderLensPreview() {
+  if (!lensPlayEl || !lensArtEl || !lensSummaryEl) return;
+  const snap = switchIsomorphicLens(clinicWorld, {
+    playStyle: lensPlayEl.value,
+    artStyle: lensArtEl.value,
+  });
+  const art = ART_STYLES[snap.artStyle];
+  const play = ISOMORPHIC_PLAY_STYLES[snap.playStyle];
+  lensSummaryEl.textContent = `${play.label} · Art: ${art.label} · 10 µm cell world · ATP ${snap.atp.toFixed(1)} · Integrity ${snap.integrity.toFixed(0)}% · RNG draws on switch: ${snap.rngDrawCount}`;
+  if (lensCanvasEl && lensCanvasEl.getContext) {
+    const ctx = lensCanvasEl.getContext("2d");
+    const [bg, accent, core] = art.palette;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, lensCanvasEl.width, lensCanvasEl.height);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(90, 70, 38, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(90, 70, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = accent;
+    ctx.font = "12px monospace";
+    ctx.fillText(`STAGE 1 · 10 um | ${play.pacing}`, 148, 56);
+    ctx.fillText(`ATP=${snap.atp.toFixed(1)}  RNG_DRAW=${snap.rngDrawCount}`, 148, 82);
+  }
+}
+
+function renderPoreSummary() {
+  if (!poreStretchedEl || !poreElapsedEl || !poreSummaryEl) return;
+  const stretched = Number(poreStretchedEl.value);
+  const elapsed = Number(poreElapsedEl.value);
+  if (poreStretchedValEl) poreStretchedValEl.textContent = stretched.toFixed(2);
+  if (poreElapsedValEl) poreElapsedValEl.textContent = elapsed.toFixed(1);
+  const res = evaluatePoreRecoil(stretched, PORE_LAB_DEFAULTS.equilibriumRadiusMm, elapsed);
+  poreSummaryEl.textContent = `Pore radius @ ${elapsed.toFixed(1)} min = ${res.radiusMm.toFixed(3)} mm (eq ${PORE_LAB_DEFAULTS.equilibriumRadiusMm} mm · closure ${res.closurePct.toFixed(1)}% · fast=${res.fastRemaining.toFixed(2)} slow=${res.slowRemaining.toFixed(2)})`;
+}
+
+function renderSwarmSummary(stepResult = null) {
+  if (!swarmSummaryEl) return;
+  const boost = Number(swarmBoostEl?.value ?? 1.0);
+  if (swarmBoostValEl) swarmBoostValEl.textContent = boost.toFixed(2);
+  const deltaTxt = stepResult ? `Cleared +${stepResult.clearedUnits.toFixed(2)} biofilm · ` : "";
+  swarmSummaryEl.textContent = `${deltaTxt}Macrophages: ${clinicWorld.macrophageCount} · Biofilm load: ${clinicWorld.biofilmLoad.toFixed(2)} · Shared ATP: ${clinicWorld.atp.toFixed(2)}`;
+}
+
+if (lensPlayEl && lensArtEl) {
+  for (const ps of Object.values(ISOMORPHIC_PLAY_STYLES)) {
+    const opt = document.createElement("option");
+    opt.value = ps.id;
+    opt.textContent = ps.label;
+    lensPlayEl.appendChild(opt);
+  }
+  for (const ar of Object.values(ART_STYLES)) {
+    const opt = document.createElement("option");
+    opt.value = ar.id;
+    opt.textContent = ar.label;
+    lensArtEl.appendChild(opt);
+  }
+  lensPlayEl.addEventListener("change", renderLensPreview);
+  lensArtEl.addEventListener("change", renderLensPreview);
+  renderLensPreview();
+}
+
+poreStretchedEl?.addEventListener("input", renderPoreSummary);
+poreElapsedEl?.addEventListener("input", renderPoreSummary);
+renderPoreSummary();
+
+swarmBoostEl?.addEventListener("input", () => renderSwarmSummary());
+document.getElementById("swarm-step")?.addEventListener("click", () => {
+  const stepRes = stepMacrophageSwarm(clinicWorld, 0.5, Number(swarmBoostEl?.value ?? 1.0));
+  renderSwarmSummary(stepRes);
+  renderLensPreview();
+});
+document.getElementById("swarm-reset")?.addEventListener("click", () => {
+  clinicWorld = createBiologicalWorldState();
+  renderSwarmSummary();
+  renderLensPreview();
+});
+renderSwarmSummary();
+
+const chemoDegreeEl = document.getElementById("chemo-degree");
+const chemoDegreeValEl = document.getElementById("chemo-degree-val");
+const gyroidIsoEl = document.getElementById("gyroid-iso");
+const gyroidIsoValEl = document.getElementById("gyroid-iso-val");
+const chemoCanvasEl = document.getElementById("chemo-canvas");
+const chemoSummaryEl = document.getElementById("chemo-summary");
+
+let chemoEco = createChemotaxisEcosystem();
+
+function renderChemoGyroidLab() {
+  if (!chemoSummaryEl) return;
+  const degree = Number(chemoDegreeEl?.value ?? 3);
+  const iso = Number(gyroidIsoEl?.value ?? 0.1);
+  if (chemoDegreeValEl) chemoDegreeValEl.textContent = String(degree);
+  if (gyroidIsoValEl) gyroidIsoValEl.textContent = iso.toFixed(2);
+  const voidFrac = measureGyroidVoidFraction(GYROID_DEFAULT_SEED_U32, 6, iso);
+  const samplePt = chemoEco.organisms[0]?.position ?? [0.4, 0.2, -0.3];
+  const divNorm = computeCurlDivergenceNorm(samplePt, chemoEco.time);
+  const gProbe = evaluateGyroidWithNormalAndAo(samplePt, GYROID_DEFAULT_SEED_U32, iso);
+  const lobe = evaluateSphericalHarmonicLobe(0.9, 1.1, degree, chemoEco.time);
+  const glow = computeBeerLambertTransmission(1.35, 0.4, 0.85);
+  chemoSummaryEl.textContent =
+    `Step ${chemoEco.stepCount} (${chemoEco.stage}) · Harmonic l=${degree} delta=${lobe.toFixed(3)} · |div(curl)|=${divNorm.toExponential(1)} · Gyroid phi_void=${voidFrac.toFixed(3)} (seed 0x${GYROID_DEFAULT_SEED_U32.toString(16).toUpperCase()}) · AO=${gProbe.ao.toFixed(2)} · Glow=${glow.scatteredGlow.toFixed(2)}`;
+  if (chemoCanvasEl && chemoCanvasEl.getContext) {
+    const ctx = chemoCanvasEl.getContext("2d");
+    ctx.fillStyle = "#0b1925";
+    ctx.fillRect(0, 0, chemoCanvasEl.width, chemoCanvasEl.height);
+    const scaleX = chemoCanvasEl.width / chemoEco.config.extent;
+    const scaleY = chemoCanvasEl.height / chemoEco.config.extent;
+    for (const org of chemoEco.organisms) {
+      const px = (org.position[0] + chemoEco.config.extent * 0.5) * scaleX;
+      const pz = (org.position[2] + chemoEco.config.extent * 0.5) * scaleY;
+      ctx.fillStyle = `rgba(92, 232, 198, ${(0.45 + org.energy * 0.5).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(px, pz, 4 + org.energy * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+chemoDegreeEl?.addEventListener("input", renderChemoGyroidLab);
+gyroidIsoEl?.addEventListener("input", renderChemoGyroidLab);
+document.getElementById("chemo-step")?.addEventListener("click", () => {
+  stepChemotaxisEcosystem(chemoEco, 12);
+  renderChemoGyroidLab();
+});
+document.getElementById("chemo-reset")?.addEventListener("click", () => {
+  chemoEco = createChemotaxisEcosystem();
+  renderChemoGyroidLab();
+});
+renderChemoGyroidLab();
