@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1925">
+  <meta name="description" content="Interactive biological Gray-Scott reaction-diffusion, Vogel botanical phyllotaxis, and stochastic hexagonal 5-map PBR surface inspector.">
+  <title>Morphogenesis &amp; Procedural Surface Lab | Simple Biology: Cell Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cell_stage_demo.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Morphogenesis, Botanical Phyllotaxis & Procedural PBR Lab",
+    "url": "https://williamjiamin.github.io/procedural-cell-site/morphogenesis-lab.html",
+    "teaches": ["Reaction-Diffusion Patterning", "Golden-Angle Phyllotaxis", "Stochastic Anti-Tiling"]
+  }
+  </script>
+  <script type="module" src="morphogenesis_lab_ui.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to lab</a>
+  <header>
+    <a class="brand" href="./"><img src="assets/cell-icon.png" alt="" width="36" height="36">Simple Biology: Cell Lab</a>
+    <nav aria-label="Main navigation">
+      <a href="./">Overview</a>
+      <a href="evolution.html">Cell evolution</a>
+      <a href="morphogenesis-lab.html" aria-current="page">Morphogenesis lab</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+  <main id="main" class="cell-main">
+    <section class="cell-heading">
+      <div>
+        <p class="eyebrow">MORPHOGENESIS &amp; BOTANY / PROCEDURAL STEM LAB</p>
+        <h1>Patterns from rules.<br><span>From spots to spirals.</span></h1>
+        <p class="lead">Explore Gray-Scott reaction-diffusion morphogenesis, Vogel golden-angle botanical phyllotaxis, stochastic hexagonal UV anti-tiling across 32 five-map PBR material recipes, 6-DOF actuator cutaway kinematics, and 4 parametric architectural orders.</p>
+      </div>
+      <div class="cell-explainer">
+        <span class="micro-label">CONNECTED STEM MIRRORS</span>
+        <p>Cross-linked mathematical models shared across <a href="https://acadifi.com/labs" target="_blank" rel="noreferrer">AcadiFi Quant Labs</a> and <a href="https://robotforge.org/labs" target="_blank" rel="noreferrer">RobotForge Hardware Labs</a>.</p>
+      </div>
+    </section>
+
+    <div class="lab-layout">
+      <section class="lab-surface" aria-label="Reaction-Diffusion cellular simulation">
+        <div class="surface-top"><div><strong>GRAY-SCOTT REACTION-DIFFUSION</strong></div><div class="surface-meta">40x40 periodic stencil</div></div>
+        <canvas id="rd-canvas" width="400" height="320" role="img" aria-label="Gray-Scott activator concentration field">Canvas unsupported.</canvas>
+        <div class="transport">
+          <button id="rd-toggle" class="primary">Run animation</button>
+          <button id="rd-step">+12 steps</button>
+          <button id="rd-reset">Reset seed</button>
+        </div>
+        <p id="rd-readout" class="feedback" role="status"></p>
+      </section>
+
+      <aside class="lab-panel" aria-label="Morphogenesis and botany parameters">
+        <div class="panel-title"><p class="eyebrow">01 / CHEMICAL MORPHOGENS</p><h2>Feed &amp; kill controls</h2></div>
+        <div class="control-stack">
+          <label class="ctrl"><span>Pattern preset</span><select id="rd-preset"></select></label>
+          <label class="ctrl"><span>Feed rate F <output id="rd-feed-val">0.0367</output></span><input id="rd-feed" type="range" min="0.015" max="0.07" step="0.0005" value="0.0367"></label>
+          <label class="ctrl"><span>Kill rate k <output id="rd-kill-val">0.0649</output></span><input id="rd-kill" type="range" min="0.045" max="0.072" step="0.0005" value="0.0649"></label>
+        </div>
+        <div class="panel-divider"></div>
+        <div class="panel-title"><p class="eyebrow">02 / BOTANICAL PHYLLOTAXIS</p><h2>Golden-angle primordia</h2></div>
+        <canvas id="phyllo-canvas" width="300" height="300" role="img" aria-label="Golden-angle phyllotaxis spiral"></canvas>
+        <div class="control-stack">
+          <label class="ctrl"><span>Primordia count <output id="phyllo-count-val">120</output></span><input id="phyllo-count" type="range" min="24" max="320" step="8" value="120"></label>
+          <label class="ctrl"><span>Divergence (deg) <output id="phyllo-angle-val">137.51</output></span><input id="phyllo-angle" type="range" min="120" max="155" step="0.05" value="137.51"></label>
+        </div>
+      </aside>
+    </div>
+
+    <section class="lab-notes">
+      <div>
+        <p class="eyebrow">03 / STOCHASTIC ANTI-TILING &amp; 5-MAP PBR</p>
+        <h2>Heitz-Neyret hexagonal surface recipes (32 materials, Batches 1–4)</h2>
+        <div class="control-stack">
+          <label class="ctrl"><span>Material preset</span><select id="pbr-material"></select></label>
+          <label class="ctrl"><span>Hex tile scale</span><input id="pbr-scale" type="range" min="0.5" max="6" step="0.25" value="2.0"></label>
+        </div>
+        <p id="pbr-summary" class="micro-detail"></p>
+      </div>
+    </section>
+
+    <section class="lab-notes">
+      <div>
+        <p class="eyebrow">04 / ROBOTFORGE ACTUATOR &amp; PCB CUTAWAY INSPECTOR</p>
+        <h2>6-DOF cutaway pose &amp; workshop LOD budget (1.900 x 0.920 m bench)</h2>
+        <div class="control-stack">
+          <label class="ctrl"><span>Cutaway asset</span><select id="cutaway-asset"></select></label>
+          <label class="ctrl"><span>Shoulder pitch (deg) <output id="cutaway-shoulder-val">35</output></span><input id="cutaway-shoulder" type="range" min="-90" max="115" step="5" value="35"></label>
+          <label class="ctrl"><span>Elbow pitch (deg) <output id="cutaway-elbow-val">-25</output></span><input id="cutaway-elbow" type="range" min="-135" max="135" step="5" value="-25"></label>
+        </div>
+        <p id="cutaway-summary" class="micro-detail"></p>
+      </div>
+    </section>
+
+    <section class="lab-notes">
+      <div>
+        <p class="eyebrow">05 / FOUR ARCHITECTURE ORDERS &amp; CHIAROSCURO</p>
+        <h2>Gothic, Tudor, Classical Ionic &amp; Cyber Louver Parameter Calculator</h2>
+        <div class="control-stack">
+          <label class="ctrl"><span>Architectural order</span><select id="arch-order"></select></label>
+          <label class="ctrl"><span>Bay scale factor <output id="arch-scale-val">1.00</output></span><input id="arch-scale" type="range" min="0.75" max="1.6" step="0.05" value="1.00"></label>
+          <label class="ctrl"><span>Roof load (kN/m) <output id="arch-load-val">12</output></span><input id="arch-load" type="range" min="4" max="32" step="2" value="12"></label>
+        </div>
+        <p id="arch-summary" class="micro-detail"></p>
+      </div>
+    </section>
+
+    <section id="isomorphic-preview" class="lab-notes">
+      <div>
+        <p class="eyebrow">06 / STAGE 1 (10 µm) CELLULAR ORIGIN &amp; ISOMORPHIC PLAY / ART LENS</p>
+        <h2>Single-Cell to Multiverse Evolution &amp; Shared-State Lens Switcher</h2>
+        <p class="micro-detail">Opening scale spine: Stage 1 (10 µm Single-Cell Origin, 12 µm uptake radius in <a href="evolution.html">Cell evolution</a>) -> 250 µm Protist Colony -> 2.4 mm PoreLab &amp; Macrophage Swarm Micro-Clinic -> 1.68 m Articulated Frame -> Single-Truth Multiverse View Lenses.</p>
+        <div class="control-stack">
+          <label class="ctrl"><span>Play lens</span><select id="lens-play"></select></label>
+          <label class="ctrl"><span>Art style</span><select id="lens-art"></select></label>
+        </div>
+        <canvas id="lens-canvas" width="360" height="140" role="img" aria-label="Isomorphic biological world-state lens preview"></canvas>
+        <p id="lens-summary" class="micro-detail"></p>
+      </div>
+    </section>
+
+    <section id="micro-clinic" class="lab-notes">
+      <div>
+        <p class="eyebrow">07 / PORELAB &amp; MACROPHAGE SWARM MICRO-CLINIC (LOCAL / OFFLINE)</p>
+        <h2>Viscoelastic Pore Recoil &amp; Chemotactic Swarm Mechanics</h2>
+        <div class="control-stack">
+          <label class="ctrl"><span>Initial stretched pore radius (mm) <output id="pore-stretched-val">0.92</output></span><input id="pore-stretched" type="range" min="0.30" max="1.80" step="0.02" value="0.92"></label>
+          <label class="ctrl"><span>Elapsed relaxation time (min) <output id="pore-elapsed-val">6.0</output></span><input id="pore-elapsed" type="range" min="0" max="90" step="0.5" value="6.0"></label>
+        </div>
+        <p id="pore-summary" class="micro-detail"></p>
+        <div class="control-stack">
+          <label class="ctrl"><span>Macrophage immune boost <output id="swarm-boost-val">1.00</output></span><input id="swarm-boost" type="range" min="0.5" max="2.5" step="0.1" value="1.00"></label>
+        </div>
+        <div class="transport">
+          <button id="swarm-step" class="primary">Advance swarm (+0.5 s)</button>
+          <button id="swarm-reset">Reset micro-clinic</button>
+        </div>
+        <p id="swarm-summary" class="micro-detail"></p>
+      </div>
+    </section>
+
+    <section id="chemotaxis-gyroid" class="lab-notes">
+      <div>
+        <p class="eyebrow">08 / CR-08 CHEMOTAXIS, CR-09 CURL FLOW &amp; CR-04 GYROID PORE MICRO-CAVERN</p>
+        <h2>Motile Chemotaxis (l=2..5 Harmonics), Divergence-Free Curl &amp; Gyroid Trabeculae</h2>
+        <div class="control-stack">
+          <label class="ctrl"><span>Harmonic mode degree l <output id="chemo-degree-val">3</output></span><input id="chemo-degree" type="range" min="2" max="5" step="1" value="3"></label>
+          <label class="ctrl"><span>Gyroid trabecular iso <output id="gyroid-iso-val">0.10</output></span><input id="gyroid-iso" type="range" min="-0.35" max="0.45" step="0.05" value="0.10"></label>
+        </div>
+        <div class="transport">
+          <button id="chemo-step" class="primary">Advance chemotaxis (+12 steps)</button>
+          <button id="chemo-reset">Reset CR-08/04</button>
+        </div>
+        <canvas id="chemo-canvas" width="360" height="140" role="img" aria-label="Chemotaxis curl velocity and Gyroid pore slice"></canvas>
+        <p id="chemo-summary" class="micro-detail"></p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Simple Biology: Cell Lab · Clean-room MIT procedural biology &amp; PBR visualizations.</p>
+    <nav aria-label="Footer"><a href="./">Overview</a><a href="evolution.html">Cell evolution</a><a href="morphogenesis-lab.html">Morphogenesis lab</a><a href="support.html">Support</a></nav>
+  </footer>
+</body>
+</html>
