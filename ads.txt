@@ -1,0 +1,4 @@
+# OWNER: replace pub-XXXXXXXXXXXXXXXX before AdSense launch
+# HOLD: no seller is authorized. When approved, copy the exact seller line
+# from the verified AdSense account; leave this placeholder commented.
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
