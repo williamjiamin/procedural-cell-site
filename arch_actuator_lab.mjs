@@ -147,10 +147,12 @@ export function evaluateOrderBay(
   orderKey,
   { scaleFactor = 1.0, entityWidthM = 0.8, entityHeightM = 1.68, roofLoadKnPerM = 12.0 } = {},
 ) {
+  if (!Object.hasOwn(ARCH_ORDERS, orderKey)) throw new Error(`Unknown order ${orderKey}`);
   const order = ARCH_ORDERS[orderKey];
-  if (!order) throw new Error(`Unknown order ${orderKey}`);
-  if (scaleFactor <= 0 || entityWidthM <= 0 || entityHeightM <= 0 || roofLoadKnPerM <= 0) {
-    throw new Error("Scale, entity dimensions, and roof load must be positive");
+  if (![scaleFactor, entityWidthM, entityHeightM, roofLoadKnPerM].every(
+    (value) => Number.isFinite(value) && value > 0,
+  )) {
+    throw new RangeError("Scale, entity dimensions, and roof load must be finite and positive");
   }
   const apertureW = order.apertureWidthM * scaleFactor;
   const apertureH = order.apertureHeightM * scaleFactor;
@@ -158,6 +160,11 @@ export function evaluateOrderBay(
   const rise = order.archRiseM * scaleFactor;
   const horizontalThrustKn = (roofLoadKnPerM * span * span) / (8 * rise);
   const lodReductionPct = (1 - order.lod2Tris / order.lod0Tris) * 100;
+  if (![apertureW, apertureH, span, rise, horizontalThrustKn].every(
+    (value) => Number.isFinite(value) && value > 0,
+  ) || !Number.isFinite(lodReductionPct)) {
+    throw new RangeError("Virtual bay inputs exceed the finite readout range");
+  }
   return {
     order: order.key,
     label: order.label,
@@ -170,14 +177,26 @@ export function evaluateOrderBay(
   };
 }
 
+function normalizedDisplayValue(value) {
+  if (!Number.isFinite(value)) throw new RangeError("Display value must be finite");
+  return Math.min(1, Math.max(0, value));
+}
+
 export function computeChiaroscuroPlane(lightAngleDeg, planeNormalDeg, ambient = 0.16) {
-  const deltaRad = ((lightAngleDeg - planeNormalDeg) * Math.PI) / 180;
+  if (!Number.isFinite(lightAngleDeg) || !Number.isFinite(planeNormalDeg)) {
+    throw new RangeError("Display angles must be finite");
+  }
+  const baseLight = normalizedDisplayValue(ambient);
+  // Reduce finite turns independently, before subtraction can overflow.
+  const deltaRad = (((lightAngleDeg % 360) - (planeNormalDeg % 360)) * Math.PI) / 180;
   const lambert = Math.max(0, Math.cos(deltaRad));
-  return Number((ambient + (1 - ambient) * lambert).toFixed(4));
+  return Number((baseLight + (1 - baseLight) * lambert).toFixed(4));
 }
 
 export function solveRelativeLuminanceContrast(l1, l2) {
-  const hi = Math.max(l1, l2);
-  const lo = Math.min(l1, l2);
+  const a = normalizedDisplayValue(l1);
+  const b = normalizedDisplayValue(l2);
+  const hi = Math.max(a, b);
+  const lo = Math.min(a, b);
   return Number(((hi + 0.05) / (lo + 0.05)).toFixed(3));
 }
