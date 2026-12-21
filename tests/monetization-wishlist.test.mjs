@@ -1,13 +1,23 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   resolveAdSenseClient,
   STEAM_WISHLIST_CTA,
   wishlistDisclosure,
 } from "../monetization_config.mjs";
 
-const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+const rootUrl = new URL("../", import.meta.url);
+const projectRoot = fileURLToPath(rootUrl);
+const gitOptions = {
+  cwd: projectRoot,
+  env: { ...process.env, LC_ALL: "C" },
+  windowsHide: true,
+};
+const read = (file) => readFileSync(new URL(file, rootUrl), "utf8");
 const html = read("index.html");
 // An in-memory syntax fixture only: never written as a site ID or sent to a provider.
 const testClient = ["ca", "pub", "7".repeat(16)].join("-");
@@ -88,10 +98,52 @@ test("ads.txt contains only comment lines and the exact handoff note", () => {
   assert.doesNotMatch(rows.join("\n"), /pub-[0-9]{16}/);
 });
 
-test("all writable text is UTF-8 without BOM and uses LF", () => {
+function indexPrefix() {
+  const probe = spawnSync("git", ["rev-parse", "--show-prefix"], {
+    ...gitOptions,
+    encoding: "utf8",
+  });
+  if (probe.error?.code === "ENOENT") {
+    // An exported archive can run without Git. A checkout must verify its index.
+    const startDevice = statSync(projectRoot).dev;
+    const crossDevices = /^(?:1|true|yes|on)$/i.test(process.env.GIT_DISCOVERY_ACROSS_FILESYSTEM ?? "");
+    for (let directory = projectRoot; ; directory = dirname(directory)) {
+      if (!crossDevices && statSync(directory).dev !== startDevice) return null;
+      const marker = join(directory, ".git");
+      const isGitFile = statSync(marker, { throwIfNoEntry: false })?.isFile() &&
+        /^gitdir:\s*\S+/.test(readFileSync(marker, "utf8"));
+      const isCheckout = existsSync(join(marker, "HEAD")) || Boolean(isGitFile);
+      assert.equal(isCheckout, false, "Git is required to verify this checkout's index");
+      if (dirname(directory) === directory) return null;
+    }
+  }
+  assert.ifError(probe.error);
+  if (probe.status === 128 && /not a git repository/i.test(probe.stderr)) return null;
+  assert.equal(probe.status, 0, probe.stderr.trim() || "Unable to locate the Git index");
+  // --show-prefix enables the same check when this package is inside a larger checkout.
+  return probe.stdout.replace(/\r?\n$/, "");
+}
+
+function assertCleanText(bytes, label, normalizeCheckoutCrlf) {
+  let body;
+  assert.doesNotThrow(() => {
+    // Keep any leading BOM in the decoded body so the check cannot hide it.
+    body = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  }, label + ": invalid UTF-8");
+  assert.equal(body.charCodeAt(0) === 0xfeff, false, label + ": UTF-8 BOM");
+  assert.equal(body.includes("\0"), false, label + ": NUL");
+  const checked = normalizeCheckoutCrlf ? body.replaceAll("\r\n", "\n") : body;
+  assert.equal(checked.includes("\r"), false, label + ": unexpected CR");
+}
+
+test("working text is clean UTF-8 and the Git index stores LF", () => {
+  const prefix = indexPrefix();
   for (const file of ["index.html", "ads.txt", "monetization_config.mjs", "tests/monetization-wishlist.test.mjs"]) {
-    const body = read(file);
-    assert.equal(body.charCodeAt(0) === 0xfeff, false, file);
-    assert.equal(body.includes("\r"), false, file);
+    const tree = readFileSync(new URL(file, rootUrl));
+    assertCleanText(tree, file + " (working tree)", true);
+    if (prefix !== null) {
+      const staged = execFileSync("git", ["show", ":" + prefix + file], gitOptions);
+      assertCleanText(staged, file + " (Git index)", false);
+    }
   }
 });
