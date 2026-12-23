@@ -9,6 +9,70 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="cell_stage_demo.css">
   <script defer src="cell_stage_demo.js"></script>
+  <link rel="canonical" href="https://williamjiamin.github.io/procedural-cell-site/evolution.html">
+  <script type="application/ld+json" id="evolution-learning-metadata">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebPage",
+      "LearningResource"
+    ],
+    "name": "Cell Evolution and Gradient Playground | Simple Biology: Cell Lab",
+    "url": "https://williamjiamin.github.io/procedural-cell-site/evolution.html",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Simple Biology: Cell Lab",
+      "url": "https://williamjiamin.github.io/procedural-cell-site/"
+    },
+    "hasPart": {
+      "@type": "WebPageElement",
+      "name": "Gradient playground",
+      "url": "https://williamjiamin.github.io/procedural-cell-site/evolution.html#gradient-playground"
+    },
+    "isAccessibleForFree": true,
+    "learningResourceType": "Interactive model",
+    "educationalUse": "STEM exploration",
+    "teaches": "Read a time series and compare a virtual gradient with a fading signal in a dimensionless marker playground.",
+    "description": "Explore an offline teaching illustration and a separate local gradient playground with marker paths and bounded signal history. The playground does not model living organisms."
+  }
+  </script>
+  <script type="application/ld+json" id="notebook-terms-json">
+{
+  "@context": "https://schema.org",
+  "@type": "DefinedTermSet",
+  "@id": "https://williamjiamin.github.io/procedural-cell-site/evolution.html#field-glossary",
+  "name": "Reading the specimen field guide",
+  "inLanguage": "en",
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "name": "Trait",
+      "description": "An observable characteristic. In the field guide, a trait is a drawn feature such as a ring or a band.",
+      "@id": "https://williamjiamin.github.io/procedural-cell-site/evolution.html#term-trait"
+    },
+    {
+      "@type": "DefinedTerm",
+      "name": "Variation",
+      "description": "A difference in characteristics among individuals. Compare the three illustrated specimens to find examples.",
+      "@id": "https://williamjiamin.github.io/procedural-cell-site/evolution.html#term-variation"
+    },
+    {
+      "@type": "DefinedTerm",
+      "name": "Generation",
+      "description": "A position in a sequence of parents and offspring. A model tick measures an update, not a generation.",
+      "@id": "https://williamjiamin.github.io/procedural-cell-site/evolution.html#term-generation"
+    },
+    {
+      "@type": "DefinedTerm",
+      "name": "Species",
+      "description": "A grouping biologists use to classify organisms. The three named groups here are fictional; appearance alone does not establish a biological species.",
+      "@id": "https://williamjiamin.github.io/procedural-cell-site/evolution.html#term-species"
+    }
+  ]
+}
+  </script>
+  <script type="module" src="src/evolution-playground-ui.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to demo</a>
@@ -23,7 +87,7 @@
         <h1>One 10 µm cell.<br><span>A multiverse of choices.</span></h1>
         <p class="lead">Begin at Stage 1 (10 µm cellular origin, 12 µm nutrient uptake zone) and guide one cell across seeded rules, then switch across <a href="morphogenesis-lab.html#isomorphic-preview">Isomorphic Play &amp; Art Lenses</a> or inspect the local <a href="morphogenesis-lab.html#micro-clinic">PoreLab &amp; Macrophage Swarm Micro-Clinic</a>.</p>
       </div>
-      <div class="cell-explainer"><span class="micro-label">WHY IT MATTERS</span><p>Adaptation is not a conscious decision. Try trait settings and watch how a simple ruleset changes a modeled outcome. This is a learning illustration, not a laboratory prediction.</p></div>
+      <div class="cell-explainer"><span class="micro-label">WHY IT MATTERS</span><p>Adaptation is not a conscious decision. Try trait settings and watch how a simple ruleset changes a modeled outcome. This is a learning illustration, not a laboratory prediction.</p><a class="toy-link" href="#gradient-playground">Try the gradient playground <span aria-hidden="true">↓</span></a></div>
     </section>
     <div class="lab-layout">
       <section class="lab-surface" aria-label="Live cell evolution simulation">
@@ -61,6 +125,118 @@
         <canvas id="timeline" class="timeline" width="280" height="56" aria-label="Recent biomass history chart" role="img"></canvas>
       </aside>
     </div>
+
+    <section class="field-notebook" aria-labelledby="notebook-title">
+      <p class="eyebrow">FIELD NOTEBOOK / STAGE OBSERVATIONS</p>
+      <h2 id="notebook-title">Generation history</h2>
+      <p>Step the stage above and select a specimen to collect a record. This notebook keeps the first sighting of each observed generation, up to 64 records per run. Scrubbing reads the notes; it never rewinds the stage. Resetting this stage or applying new conditions starts a fresh notebook. The separate toy gradient reset only clears its chart.</p>
+      <label for="notebook-generation">Browse observed generations</label>
+      <input id="notebook-generation" type="range" min="0" max="0" step="1" value="0" disabled aria-describedby="notebook-reading">
+      <button id="notebook-latest" type="button" disabled>Follow newest record</button>
+      <p id="notebook-reading">No observations yet. The notebook needs JavaScript and the stage readouts.</p>
+    </section>
+
+    <section class="field-notebook" aria-labelledby="field-title">
+      <p class="eyebrow">FIELD GUIDE / FICTIONAL SPECIES</p>
+      <h2 id="field-title">Compare species traits</h2>
+      <p>These invented specimens are drawing examples, not a classification of the live markers. Open a card and name one trait that distinguishes it without using color.</p>
+      <div class="trait-cards">
+        <details><summary><span aria-hidden="true">◎</span> Halo: ringed edge</summary><p>Two nested outlines enclose an empty center. Count the outlines rather than relying on their shade.</p></details>
+        <details><summary><span aria-hidden="true">◇</span> Facet: four corners</summary><p>Four straight edges meet at four points. Compare its corners with Halo’s continuous curve.</p></details>
+        <details><summary><span aria-hidden="true">≋</span> Ribbon: wavy bands</summary><p>Three open bands bend in parallel. Unlike Halo, none closes into a loop.</p></details>
+      </div>
+      <fieldset class="trait-compare" aria-describedby="guide-comparison-context">
+        <legend>Compare drawing traits</legend>
+        <p id="guide-comparison-context">Compare the marks on two fictional drawings. A difference describes appearance only; it does not show fitness, ancestry or change in the stage above.</p>
+        <div class="trait-selectors">
+          <label for="guide-left">First specimen
+            <select id="guide-left" disabled><option value="halo" selected>Halo</option><option value="facet">Facet</option><option value="ribbon">Ribbon</option></select>
+          </label>
+          <label for="guide-right">Second specimen
+            <select id="guide-right" disabled><option value="halo">Halo</option><option value="facet" selected>Facet</option><option value="ribbon">Ribbon</option></select>
+          </label>
+        </div>
+        <p id="guide-comparison-result" role="status">Halo and Facet: 2 of 3 traits differ.</p>
+        <dl class="trait-counts">
+          <div><dt>Closed outlines</dt><dd id="guide-result-outlines">Halo 2; Facet 1 (different)</dd></div>
+          <div><dt>Corners</dt><dd id="guide-result-corners">Halo 0; Facet 4 (different)</dd></div>
+          <div><dt>Open bands</dt><dd id="guide-result-bands">Halo 0; Facet 0 (same)</dd></div>
+        </dl>
+        <noscript><p>The sample comparison and definitions are readable without JavaScript. Turn it on only if you want to change the pair.</p></noscript>
+      </fieldset>
+      <h3 id="field-glossary">Reading the specimen field guide</h3>
+      <dl class="field-terms">
+        <div><dt id="term-trait">Trait</dt><dd>An observable characteristic. In the field guide, a trait is a drawn feature such as a ring or a band.</dd>
+          <dd class="term-tip"><button id="term-help-toggle-trait" type="button" aria-controls="term-help-trait" aria-expanded="false" hidden>Trait example</button>
+            <span id="term-help-trait" class="term-bubble" hidden>A band is a trait of the Ribbon drawing. It is something you can point to.</span></dd></div>
+        <div><dt id="term-variation">Variation</dt><dd>A difference in characteristics among individuals. Compare the three illustrated specimens to find examples.</dd>
+          <dd class="term-tip"><button id="term-help-toggle-variation" type="button" aria-controls="term-help-variation" aria-expanded="false" hidden>Variation example</button>
+            <span id="term-help-variation" class="term-bubble" hidden>Halo has no corners; Facet has four. That is variation in the drawings, not a test of fitness.</span></dd></div>
+        <div><dt id="term-generation">Generation</dt><dd>A position in a sequence of parents and offspring. A model tick measures an update, not a generation.</dd>
+          <dd class="term-tip"><button id="term-help-toggle-generation" type="button" aria-controls="term-help-generation" aria-expanded="false" hidden>Generation example</button>
+            <span id="term-help-generation" class="term-bubble" hidden>The history records the first time a generation is seen, not every birth or every tick.</span></dd></div>
+        <div><dt id="term-species">Species</dt><dd>A grouping biologists use to classify organisms. The three named groups here are fictional; appearance alone does not establish a biological species.</dd>
+          <dd class="term-tip"><button id="term-help-toggle-species" type="button" aria-controls="term-help-species" aria-expanded="false" hidden>Species example</button>
+            <span id="term-help-species" class="term-bubble" hidden>Halo, Facet and Ribbon are invented names for drawings. The names do not indicate real species or ancestry.</span></dd></div>
+      </dl>
+    </section>
+    <section id="gradient-playground" class="colony-toy" data-colony-playground aria-labelledby="toy-heading">
+      <p class="eyebrow">STEM PLAYGROUND / MODEL ONLY</p>
+      <h2 id="toy-heading">Gradient playground</h2>
+      <p id="toy-explainer">Steer dots toward a painted source and watch its glow fade. The dots represent a toy colony. All values are unitless teaching choices, not measurements or predictions about living cells. Markers are only added when you choose.</p>
+      <div class="toy-layout">
+        <svg class="toy-board" viewBox="0 0 600 300" role="img" aria-labelledby="toy-board-title" aria-describedby="toy-explainer">
+          <title id="toy-board-title">Colored model markers leave paths toward a highlighted source.</title>
+          <defs>
+            <pattern id="toy-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 H 0 V 40" fill="none" stroke="#294352" stroke-width="1"/></pattern>
+            <radialGradient id="toy-glow"><stop stop-color="#eec983" stop-opacity=".9"/><stop offset="1" stop-color="#eec983" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="600" height="300" fill="url(#toy-grid)"/>
+          <g id="toy-halos"><ellipse rx="138" ry="104" fill="url(#toy-glow)"/><circle r="10" fill="none" stroke="#f2cb85" stroke-width="2"/></g>
+          <g id="toy-trails" stroke="#6fbaa9" stroke-opacity=".55" stroke-width="1.7"/>
+          <g id="toy-marker-layer" fill="#91e9d1" stroke="#153743" stroke-width="1.5"/>
+        </svg>
+        <div class="toy-controls">
+          <label class="ctrl"><span><span id="toy-gradient-label">Gradient strength</span> <output id="toy-gradient-value" for="toy-gradient" aria-hidden="true">0.50</output></span><input id="toy-gradient" type="range" min="0" max="1" step="0.01" value="0.50" aria-labelledby="toy-gradient-label" aria-valuetext="0.50 of 1" disabled></label>
+          <label class="ctrl"><span><span id="toy-fade-label">Toy nutrient fade</span> <output id="toy-fade-value" for="toy-fade" aria-hidden="true">0.22</output></span><input id="toy-fade" type="range" min="0" max="1" step="0.01" value="0.22" aria-labelledby="toy-fade-label" aria-valuetext="0.22 of 1" disabled></label>
+          <div class="toy-seed">
+            <label for="toy-seed">Starting seed</label>
+            <div class="toy-actions">
+              <input id="toy-seed" type="text" inputmode="numeric" maxlength="10" value="419" aria-describedby="toy-seed-help" disabled>
+              <button id="toy-reset" type="button" disabled>Reset with seed</button>
+            </div>
+            <p id="toy-seed-help">Enter a whole number from 0 to 4294967295. Reusing a seed repeats the starting layout. This reset does not change the stage notebook.</p>
+          </div>
+          <dl class="toy-metrics" aria-label="Toy model readout">
+            <div><dt>Markers</dt><dd id="toy-count">8</dd></div>
+            <div><dt>Steps</dt><dd id="toy-steps">0</dd></div>
+            <div><dt>Source value</dt><dd id="toy-concentration">1.000</dd></div>
+            <div><dt>Mean left–right position</dt><dd id="toy-position">—</dd></div>
+          </dl>
+          <div class="toy-actions">
+            <button id="toy-play" type="button" aria-pressed="false" disabled>Play playground</button>
+            <button id="toy-step" type="button" disabled>+ 1 toy step</button>
+            <button id="toy-add" type="button" disabled>Add model marker</button>
+          </div>
+          <figure class="toy-history">
+            <figcaption>Last 64 toy steps</figcaption>
+            <svg viewBox="0 0 360 95" aria-hidden="true">
+              <path class="toy-history-guides" d="M4 4H356 M4 47.5H356 M4 91H356"/>
+              <polyline id="toy-history-source" class="toy-history-source"/>
+              <polyline id="toy-history-position" class="toy-history-position"/>
+              <polyline id="toy-history-count" class="toy-history-count"/>
+            </svg>
+            <ul class="toy-history-legend" aria-label="Normalized chart series">
+              <li><span class="toy-history-source"></span>Source value</li>
+              <li><span class="toy-history-position"></span>Mean left–right position</li>
+              <li><span class="toy-history-count"></span>Markers / 24</li>
+            </ul>
+          </figure>
+          <p id="toy-status" class="toy-status" role="status" aria-live="polite" aria-atomic="true">Ready to step the toy model.</p>
+          <noscript><p>The playground needs JavaScript. The explanation above is available offline.</p></noscript>
+        </div>
+      </div>
+    </section>
     <section class="lab-notes">
       <div><p class="eyebrow">03 / OBSERVATIONS</p><h2>See what changed.</h2><p><strong id="event-log">State restored from preset</strong></p><p class="micro-detail">Events observed: <span id="event-summary">NONE</span></p><p class="micro-detail">Division happens only when you choose it. The model does not automatically split a cell when it reaches the threshold.</p></div>
       <div><p class="eyebrow">04 / INTEROPERABILITY</p><h2>Carry a preset across.</h2><p>Export the selected cell and shared nutrient site in a versioned JSON format, or load a local preset. This never uploads data or contacts a remote service.</p>
